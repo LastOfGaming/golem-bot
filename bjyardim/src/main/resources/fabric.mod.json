@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "bjyardim",
+  "version": "${version}",
+  "name": "Blackjack Yardımcısı",
+  "description": "Masadaki kartları okuyup temel stratejiye göre öneri gösterir (sadece öneri, otomatik oynamaz).",
+  "authors": ["bjyardim"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["tr.bjyardim.BjYardim"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.6",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
