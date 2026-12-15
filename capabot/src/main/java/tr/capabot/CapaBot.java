@@ -125,7 +125,7 @@ public class CapaBot implements ClientModInitializer {
         walking = false; startY = p.getY();
         snakeActive = snake && walkEnabled;
         rowDir = p.getHorizontalFacing();
-        sideDir = sideRight ? rowDir.rotateYClockwise() : rowDir.rotateYCounterClockwise();
+        sideDir = sideRight ? rowDir.rotateYClockwise() : rowDir.rotateYCounterclockwise();
         cornerPhase = snakeActive ? 0 : 2;
         running = true;
         showToast(snakeActive ? "Çapa botu başladı (sıralı mod, köşeye gidiyor)" : "Çapa botu başladı");
