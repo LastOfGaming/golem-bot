@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "golembot",
+  "version": "${version}",
+  "name": "Demir Golem Botu",
+  "description": "Spawner depolarını otomatik boşaltır ve demirleri yere atar.",
+  "authors": ["golembot"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["tr.golembot.GolemBot"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.6",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
