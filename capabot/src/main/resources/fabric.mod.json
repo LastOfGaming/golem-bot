@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "capabot",
+  "version": "${version}",
+  "name": "Çapa Botu",
+  "description": "Menzildeki toprak ve iri taneli toprakları çapalar, bitince durup çapayı bırakır.",
+  "authors": ["capabot"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["tr.capabot.CapaBot"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.6",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
