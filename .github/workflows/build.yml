@@ -5,9 +5,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [golembot, capabot]
     defaults:
       run:
-        working-directory: golembot
+        working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,9 +20,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.14.3
-          build-root-directory: golembot
+          build-root-directory: ${{ matrix.project }}
       - run: gradle build
       - uses: actions/upload-artifact@v4
         with:
-          name: mod-jar
-          path: golembot/build/libs/*.jar
+          name: ${{ matrix.project }}-jar
+          path: ${{ matrix.project }}/build/libs/*.jar
