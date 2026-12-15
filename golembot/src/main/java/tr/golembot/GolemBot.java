@@ -13,6 +13,7 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.slot.SlotActionType;
@@ -35,7 +36,7 @@ import java.util.*;
  * -> demirleri yere at -> depo boşalana kadar tekrar. Sohbete hiçbir şey yazmaz.
  */
 public class GolemBot implements ClientModInitializer {
-    private enum State { IDLE, OPEN, INTERACT, OPEN_WAIT, COLLECT, COLLECT_WAIT, DROP, WAIT }
+    private enum State { IDLE, OPEN, INTERACT, OPEN_WAIT, MENU, COLLECT, COLLECT_WAIT, DROP, WAIT }
 
     private static State state = State.IDLE;
     private static KeyBinding toggleKey;
@@ -46,6 +47,7 @@ public class GolemBot implements ClientModInitializer {
 
     private static final List<BlockPos> targets = new ArrayList<>();
     private static int idx = 0, timer = 0, round = 0, retries = 0, left = 0;
+    private static int menuClicks = 0, menuCooldown = 0;
     private static int lastLeft = Integer.MAX_VALUE;
 
     // config/golembot.txt
@@ -131,6 +133,8 @@ public class GolemBot implements ClientModInitializer {
                 }
                 if (mc.currentScreen != null) p.closeHandledScreen();
                 status = "Spawner " + (idx + 1) + "/" + targets.size();
+                menuClicks = 0;
+                menuCooldown = 0;
                 lookAt(p, Vec3d.ofCenter(targets.get(idx)));
                 timer = t(3, 1);
                 state = State.INTERACT;
@@ -147,15 +151,46 @@ public class GolemBot implements ClientModInitializer {
                 state = State.OPEN_WAIT;
             }
             case OPEN_WAIT -> {
-                if (mc.currentScreen instanceof GenericContainerScreen gs && gs.getScreenHandler().getRows() == 6) {
-                    state = State.COLLECT;
-                    timer = t(6, 2);
-                    return;
+                if (menuCooldown > 0) menuCooldown--;
+                if (mc.currentScreen instanceof GenericContainerScreen gs) {
+                    if (gs.getScreenHandler().getRows() == 6) {      // SPAWNER DEPOSU
+                        state = State.COLLECT;
+                        timer = t(6, 2);
+                        return;
+                    }
+                    if (menuCooldown == 0) {                          // SPAWNER YÖNETİMİ (ara menü)
+                        state = State.MENU;
+                        timer = t(6, 2);
+                        return;
+                    }
                 }
                 if (--timer <= 0) {
                     if (++retries >= 3) { retries = 0; idx++; round = 0; lastLeft = Integer.MAX_VALUE; }
                     state = State.OPEN;
                 }
+            }
+            case MENU -> {
+                if (--timer > 0) return;
+                if (!(mc.currentScreen instanceof GenericContainerScreen gs)) {
+                    timer = 40;
+                    state = State.OPEN_WAIT;
+                    return;
+                }
+                if (++menuClicks > 2) {   // sandık bulunamadı / açılmadı, bu spawnerı atla
+                    menuClicks = 0; idx++; round = 0; lastLeft = Integer.MAX_VALUE;
+                    state = State.OPEN;
+                    return;
+                }
+                var h = gs.getScreenHandler();
+                int slot = 10;            // yedek: 2. satır, 2. kutu
+                int total = h.getRows() * 9;
+                for (int i = 0; i < total; i++) {
+                    if (h.getSlot(i).getStack().isOf(Items.CHEST)) { slot = i; break; }
+                }
+                mc.interactionManager.clickSlot(h.syncId, slot, 0, SlotActionType.PICKUP, p);
+                menuCooldown = t(10, 4);
+                timer = 40;
+                state = State.OPEN_WAIT;
             }
             case COLLECT -> {
                 if (--timer > 0) return;
